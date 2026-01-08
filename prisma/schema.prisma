@@ -1,0 +1,53 @@
+// GENERATOR STANDARD (Paling stabil)
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+// KONEKSI DATABASE
+datasource db {
+  provider = "mysql"
+}
+
+// --- MODEL DATABASE ---
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String
+  name      String
+  role      Role     @default(SISWA)
+  createdAt DateTime @default(now())
+
+  transactionsInputted Transaction[] @relation("InputBy")
+  transactionsOwned    Transaction[] @relation("OwnedBy")
+}
+
+model Transaction {
+  id          String          @id @default(cuid())
+  amount      Int
+  type        TransactionType
+  description String
+  proofImage  String?
+  date        DateTime        @default(now())
+
+  inputById   String
+  inputBy     User     @relation("InputBy", fields: [inputById], references: [id])
+
+  studentId   String?
+  student     User?    @relation("OwnedBy", fields: [studentId], references: [id])
+  
+  @@index([inputById])
+  @@index([studentId])
+}
+
+enum Role {
+  SISWA
+  BENDAHARA
+  WALI_KELAS
+}
+
+enum TransactionType {
+  PEMASUKAN
+  PENGELUARAN
+}
